@@ -1,0 +1,1161 @@
+  <!DOCTYPE html>
+  <html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Darksaga Token Paneli</title>
+ <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <div class="side-signature">DARKSAGA</div>
+
+
+    <style>
+      body {
+        margin: 0;
+        font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, #1e1e2f, #252539);
+        color: white;
+        overflow-x: hidden;
+      }
+      .login-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        animation: fadeIn 1s ease-in-out;
+      }
+      .login-box {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.3);
+        text-align: center;
+        animation: slideIn 1s ease-in-out;
+      }
+      input {
+        width: 250px;
+        padding: 12px 15px;
+        margin-top: 15px;
+        border: 2px solid #a6c4e7;  /* Daha belirgin mavi çerçeve */
+        border-radius: 10px;
+        background-color: #1f1f2d;  /* Daha koyu arka plan */
+        color: white;
+        font-size: 16px;
+        outline: none;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        box-shadow: inset 0 0 8px rgba(74, 144, 226, 0.3);
+      }
+
+      input:focus {
+        border-color: #82c7ff;  /* Odaklanınca açık mavi */
+        box-shadow: 0 0 10px #82c7ff;
+      }
+
+      button {
+        margin-top: 15px;
+        padding: 10px 20px;
+        background-color: #4a90e2;
+        border: none;
+        border-radius: 6px;
+        color: white;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+      }
+      button:hover {
+        background-color: #357ABD;
+      }
+      #panel {
+        display: none;
+        padding: 40px 20px;
+        animation: fadeIn 0.8s ease-in-out;
+        max-width: 800px;
+        margin: auto;
+      }
+      .token-item {
+        background-color: #2b2b40;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        padding: 12px 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        user-select: none;
+      }
+      .token-item:hover {
+        background-color: #3d3d55;
+      }
+      .token-details {
+        display: none;
+        padding: 10px;
+        background-color: #1c1c30;
+        margin-top: 8px;
+        border-radius: 8px;
+        text-align: center;
+      }
+      .token-item.active .token-details {
+        display: block;
+      }
+      @keyframes slideIn {
+        from { transform: translateY(30px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+  .side-signature {
+    position: fixed;
+    bottom: 20px;
+    left: 10px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 1.8rem;
+    color: #4a90e2aa; /* Yarı saydam mavi */
+    letter-spacing: 0.25em;
+    user-select: none;
+    pointer-events: none;
+    white-space: nowrap;
+    animation: signaturePulse 4s ease-in-out infinite alternate;
+    z-index: 9999;
+  }
+
+  @keyframes signaturePulse {
+    0% {
+      opacity: 0.3;
+      transform: translateY(0);
+    }
+    50% {
+      opacity: 0.7;
+      transform: translateY(-6px);
+    }
+    100% {
+      opacity: 0.3;
+      transform: translateY(0);
+    }
+  }
+
+  .token-details button {
+    background-color: #4a90e2;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+    padding: 8px 14px;
+    margin-right: 8px;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+  }
+
+  .token-details button:hover {
+    background-color: #357ABD;
+  }
+
+  .token-details .btn-delete {
+    background-color: #e14c4c;
+  }
+
+  .token-details .btn-delete:hover {
+    background-color: #b03030;
+  }
+
+
+  .token-actions button {
+    background-color: #4a90e2;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+    padding: 8px 14px;
+    margin-left: 8px;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+  }
+
+  .token-actions .btn-delete {
+    background-color: #e14c4c;
+  }
+
+  .token-actions .btn-delete:hover {
+    background-color: #b03030;
+  }
+
+  .token-actions button:hover {
+    background-color: #357ABD;
+  }
+.voice-input {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  background: #2c2c3e;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  box-sizing: border-box;
+}
+
+.voice-button {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.voice-button.primary {
+  background: #4a90e2;
+  color: white;
+}
+
+.voice-button.primary:hover {
+  background: #357abd;
+}
+
+.voice-button.secondary {
+  background: transparent;
+  color: #bbb;
+}
+
+
+    </style>
+  </head>
+  <body>
+  <div class="login-container" id="loginSection">
+    <div class="login-box">
+      <h2>🔐 Token Panel Giriş</h2>
+      <input type="text" id="username" placeholder="👤 Kullanıcı Adı" />
+      <input type="password" id="password" placeholder="🔑 Şifre" />
+      <button onclick="login()">🚪 Giriş Yap</button>
+    </div>
+  </div>
+
+
+<div id="panel">
+  <h2>🎛️ Token Yönetimi</h2>
+
+  <textarea
+    id="tokenInput"
+    placeholder="Token yaz"
+    rows="4"
+    style="width: 100%; background:#1f1f2d; color:white; padding:10px; margin-bottom:10px;"
+  ></textarea>
+
+  <!-- Butonlar ve Arama Yanyana -->
+  <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+    <button onclick="ekleToken()" style="flex: 1 1 200px;">➕ Tokenleri Ekle</button>
+    <button onclick="openBulkVoiceModal()" style="flex: 1 1 200px;">🎤 Tüm Tokenleri Sese Sok</button>
+    <input type="text" id="tokenSearch" placeholder="🔍 Ara (Kullanıcı / Token)" 
+           style="flex: 2 1 300px; padding:8px; border-radius:6px; border:none; background:#2b2b40; color:white;">
+  </div>
+  <hr />
+  <div id="tokenList"></div>
+  <hr />
+</div>
+
+
+<div
+  id="bulkVoiceModal"
+  style="
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    backdrop-filter: blur(5px);
+  "
+>
+  <div
+    style="
+      background: rgba(255, 255, 255, 0.05);
+      padding: 30px;
+      border-radius: 16px;
+      width: 320px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    "
+  >
+    <h2 style="margin-top: 0; font-size: 18px;">🎤 Tüm Tokenleri Ses Kanalına Sok</h2>
+
+    <input type="text" id="bulkInputServerId" placeholder="Sunucu ID" class="voice-input" />
+    <input type="text" id="bulkInputChannelId" placeholder="Ses Kanalı ID" class="voice-input" />
+
+    <select id="bulkMuteSelectModal" class="voice-input">
+      <option value="false">Mute Kapalı</option>
+      <option value="true">Mute Açık</option>
+    </select>
+
+    <select id="bulkDeafSelectModal" class="voice-input">
+      <option value="true">Deaf Açık</option>
+      <option value="false">Deaf Kapalı</option>
+    </select>
+
+    <select id="bulkStatusSelectModal" class="voice-input">
+      <option value="online">Online</option>
+      <option value="idle">Idle</option>
+      <option value="dnd">Rahatsız Etmeyin</option>
+      <option value="invisible">Görünmez</option>
+    </select>
+
+    <input type="text" id="bulkCustomStatusModal" placeholder="Custom Status" class="voice-input" />
+    <input type="text" id="bulkEmojiNameModal" placeholder="Emoji (Opsiyonel)" class="voice-input" />
+
+    <button onclick="submitBulkVoiceJoin()" class="voice-button primary" style="margin-top:20px;">✅ Tümünü Sese Sok</button>
+    <button onclick="closeBulkVoiceModal()" class="voice-button secondary" style="margin-top:10px;">İptal</button>
+  </div>
+</div>
+
+
+    <div id="notification" style="
+      position: fixed;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #e14c4c;
+      color: white;
+      padding: 15px 30px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+      z-index: 10001;
+      max-width: 300px;
+      text-align: center;
+    ">
+    </div>
+
+    <!-- Canlı Log Panel -->
+    <div
+      id="liveLogPanel"
+      style="
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: rgba(30, 30, 40, 0.95);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 12px;
+        font-size: 14px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        display: none;
+        z-index: 9999;
+        max-width: 280px;
+        max-height: 200px;
+        overflow-y: auto;
+      "
+    ></div>
+
+    <!-- Ses Kanalına Katılım Modal -->
+
+<!-- Ses Kanalına Katılım Modal -->
+<div
+  id="voiceModal"
+  style="
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    backdrop-filter: blur(5px);
+  "
+>
+  <div
+    style="
+      background: rgba(255, 255, 255, 0.05);
+      padding: 30px;
+      border-radius: 16px;
+      width: 320px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+      animation: fadeInUp 0.4s ease;
+    "
+  >
+    <h2 style="margin-top: 0; font-size: 18px;">🎤 Tokeni Sese Sokma</h2>
+
+    <!-- Sunucu ve Ses Kanalı -->
+    <input type="text" id="inputServerId" placeholder="Sunucu ID" />
+    <input type="text" id="inputChannelId" placeholder="Ses Kanalı ID" />
+
+    <!-- Ayarlar -->
+    <select id="muteSelectModal">
+      <option value="false">Mute Kapalı</option>
+      <option value="true">Mute Açık</option>
+    </select>
+
+    <select id="deafSelectModal">
+      <option value="true">Deaf Açık</option>
+      <option value="false">Deaf Kapalı</option>
+    </select>
+
+    <select id="statusSelectModal">
+      <option value="online">Online</option>
+      <option value="idle">Idle</option>
+      <option value="dnd">Rahatsız Etmeyin</option>
+      <option value="invisible">Görünmez</option>
+    </select>
+
+    <input type="text" id="customStatusModal" placeholder="Custom Status" />
+    <input type="text" id="emojiNameModal" placeholder="Emoji (Opsiyonel)" />
+
+    <!-- Mesaj Gönderme (Opsiyonel) -->
+    <hr />
+    <h3>💬 Mesaj Gönder</h3>
+
+    <input type="text" id="msgChannelModal" placeholder="Mesaj Kanal ID" />
+    <textarea id="msgContentModal" placeholder="Mesaj İçeriği" rows="3"></textarea>
+
+    <label style="font-size: 14px; color: #ccc; margin-top: 5px; display:block;">Mesaj Saati:</label>
+    <input type="time" id="msgTimeModal" />
+
+    <!-- Butonlar -->
+    <button onclick="submitVoiceJoin()">✅ Sese Sok</button>
+    <button onclick="closeVoiceModal()">İptal</button>
+  </div>
+</div>
+<!-- Eklenen CSS -->
+<style>
+#voiceModal input,
+#voiceModal select,
+#voiceModal textarea,
+#voiceModal button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  background: #2c2c3e;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  box-sizing: border-box;
+}
+
+#voiceModal textarea {
+  resize: none;
+}
+
+#voiceModal button {
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+#voiceModal button:first-of-type {
+  background: #4a90e2;
+}
+
+#voiceModal button:first-of-type:hover {
+  background: #357abd;
+}
+
+#voiceModal button:last-of-type {
+  background: transparent;
+  color: #bbb;
+}
+#voiceModal h3 {
+  font-size: 15px;
+  color: #ccc;
+  margin-top: 15px;
+}
+#voiceModal hr {
+  margin: 15px 0;
+  border-color: #444;
+}
+/* Sağ Alt Canlı Token Sağlık Paneli */
+#tokenHealthPanel {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 280px;
+  max-height: 250px;
+  background: rgba(30, 30, 40, 0.95);
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 13px;
+  color: white;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  overflow-y: auto;
+  z-index: 99999;
+}
+
+.token-health-entry {
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding: 4px 0;
+}
+
+.token-health-entry small {
+  color: #888;
+  display: block;
+}
+
+.token-health-entry span {
+  font-weight: bold;
+}
+
+.token-health-online {
+  color: #4caf50;
+}
+
+.token-health-offline {
+  color: #e14c4c;
+}
+
+:root {
+  --bg-color: #1e1e2f;
+  --text-color: #fff;
+  --card-color: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="light"] {
+  --bg-color: #f5f5f5;
+  --text-color: #000;
+  --card-color: #fff;
+}
+
+body {
+  background: var(--bg-color);
+  color: var(--text-color);
+}
+
+.token-item {
+  background-color: var(--card-color);
+}
+
+
+</style>
+
+    <!-- Silme Onay Modalı -->
+  <div
+    id="deleteConfirmModal"
+    style="
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      backdrop-filter: blur(5px);
+    "
+  >
+    <div
+      style="
+        background: rgba(255, 255, 255, 0.05);
+        padding: 30px;
+        border-radius: 16px;
+        width: 320px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        animation: fadeInUp 0.4s ease;
+        text-align: center;
+      "
+    >
+      <h2 style="margin-top: 0; font-size: 18px;">🗑️ Token Silinsin mi?</h2>
+      <p style="font-size: 14px; color: #bbb;">Bu işlem geri alınamaz.</p>
+      <button
+        onclick="confirmDeleteToken()"
+        style="
+          margin-top: 15px;
+          width: 100%;
+          padding: 10px;
+          background: #e14c4c;
+          border: none;
+          border-radius: 8px;
+          color: white;
+          font-weight: bold;
+          cursor: pointer;
+          transition: background 0.3s ease;
+        "
+      >
+        ✅ Evet, Sil
+      </button>
+      <button
+        onclick="cancelDelete()"
+        style="
+          margin-top: 10px;
+          width: 100%;
+          padding: 10px;
+          background: transparent;
+          border: none;
+          border-radius: 8px;
+          color: #bbb;
+          cursor: pointer;
+        "
+      >
+        İptal
+      </button>
+    </div>
+  </div>
+
+    <style>
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+    <script>
+      function showErrorNotification(message, duration = 3500) {
+        const notif = document.getElementById("notification");
+        notif.textContent = message;
+        notif.style.opacity = "1";
+        notif.style.pointerEvents = "auto";
+
+        setTimeout(() => {
+          notif.style.opacity = "0";
+          notif.style.pointerEvents = "none";
+        }, duration);
+      }
+
+      function login() {
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+        fetch("/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.access_token) {
+              localStorage.setItem("jwt", data.access_token);
+              document.getElementById("loginSection").style.display = "none";
+              document.getElementById("panel").style.display = "block";
+              loadTokens();
+              startLiveLogWatcher();
+            } else {
+              showErrorNotification("❌ Giriş başarısız");
+            }
+          });
+      }
+
+      function ekleToken() {
+        const raw = document.getElementById("tokenInput").value.trim();
+        const newTokens = raw.split("\n").map((t) => t.trim()).filter((t) => t.length > 0);
+        if (newTokens.length === 0) return;
+
+        fetch("/api/add-token", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + localStorage.getItem("jwt"),
+          },
+          body: JSON.stringify({ tokens: newTokens }),
+        })
+          .then((res) => res.json())
+          .then(() => {
+            // Token inputu temizle
+            document.getElementById("tokenInput").value = "";
+            // Token listesini yenile
+            loadTokens();
+          });
+      }
+
+function loadTokens() {
+  fetch("/api/tokens", {
+    headers: { Authorization: "Bearer " + localStorage.getItem("jwt") },
+  })
+    .then((res) => res.json())
+    .then((data) => {
+      tokenData = data;
+      const container = document.getElementById("tokenList");
+      container.innerHTML = "";
+
+      tokenData.forEach((t, i) => {
+        const validEmoji = t.valid ? "✅" : "❌";
+        const username = t.username || "Bilinmiyor";
+        const shortToken = t.token.slice(0, 10);
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "token-item";
+        wrapper.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+            <div>
+              <b>${validEmoji} ${username}</b><br/>
+              <span style="font-size:12px; color:#aaa;">Token: ${shortToken}...</span>
+            </div>
+            <div class="token-actions">
+              <button onclick="event.stopPropagation(); window.openVoiceModal('${t.token}')">🎤 Sese Sok</button>
+              <button class="btn-delete" onclick="event.stopPropagation(); window.deleteToken('${t.token}')">🗑️ Sil</button>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(wrapper);
+      });
+    });
+}
+      let tokenToDelete = null;
+
+      function deleteToken(token) {
+        tokenToDelete = token;
+        document.getElementById("deleteConfirmModal").style.display = "flex";
+      }
+
+      function confirmDeleteToken() {
+        fetch("/api/delete-token", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + localStorage.getItem("jwt"),
+          },
+          body: JSON.stringify({ tokens: [tokenToDelete] }),
+        })
+          .then(() => {
+            loadTokens();
+            closeVoiceModal();
+          })
+          .catch(() => alert("Silme hatası oluştu."));
+        cancelDelete();
+      }
+
+      function cancelDelete() {
+        document.getElementById("deleteConfirmModal").style.display = "none";
+        tokenToDelete = null;
+      }
+
+function openVoiceModal(token) {
+  currentTokenToJoin = token;
+  document.getElementById("voiceModal").style.display = "flex";
+
+  // Bütün input alanlarını sıfırla
+  document.getElementById("inputServerId").value = "";
+  document.getElementById("inputChannelId").value = "";
+  document.getElementById("muteSelectModal").value = "false";
+  document.getElementById("deafSelectModal").value = "true";
+  document.getElementById("statusSelectModal").value = "online";
+  document.getElementById("customStatusModal").value = "";
+  document.getElementById("emojiNameModal").value = "";
+
+  // Mesaj gönderme alanları da sıfırla
+  document.getElementById("msgChannelModal").value = "";
+  document.getElementById("msgContentModal").value = "";
+  const msgTimeInput = document.getElementById("msgTimeModal");
+  if (msgTimeInput) msgTimeInput.value = ""; // saat alanı varsa temizle
+}
+
+
+      function closeVoiceModal() {
+        document.getElementById("voiceModal").style.display = "none";
+        currentTokenToJoin = null;
+      }
+
+      function showNotification(message, duration = 4000) {
+        let notif = document.createElement("div");
+        notif.style.position = "fixed";
+        notif.style.bottom = "30px";
+        notif.style.left = "50%";
+        notif.style.transform = "translateX(-50%)";
+        notif.style.background = "#4a90e2";
+        notif.style.color = "white";
+        notif.style.padding = "15px 30px";
+        notif.style.borderRadius = "10px";
+        notif.style.fontWeight = "600";
+        notif.style.boxShadow = "0 4px 15px rgba(0,0,0,0.3)";
+        notif.style.zIndex = 10001;
+        notif.style.opacity = "0";
+        notif.style.transition = "opacity 0.5s ease";
+
+        notif.innerText = message;
+        document.body.appendChild(notif);
+
+        setTimeout(() => {
+          notif.style.opacity = "1";
+        }, 10);
+        setTimeout(() => {
+          notif.style.opacity = "0";
+          setTimeout(() => document.body.removeChild(notif), 500);
+        }, duration);
+      }
+
+      // Voice join işlemi için hem modal hem panel seçeneklerinden ortak fonksiyon
+function submitVoiceJoin() {
+  const server_id = document.getElementById("inputServerId").value.trim();
+  const channel_id = document.getElementById("inputChannelId").value.trim();
+  const mute = document.getElementById("muteSelectModal").value === "true";
+  const deaf = document.getElementById("deafSelectModal").value === "true";
+  const status = document.getElementById("statusSelectModal").value;
+  const custom_status = document.getElementById("customStatusModal").value.trim();
+  const emoji = document.getElementById("emojiNameModal").value.trim();
+
+  const msgChannel = document.getElementById("msgChannelModal").value.trim();
+  const msgContent = document.getElementById("msgContentModal").value.trim();
+
+  if (!server_id || !channel_id) {
+    alert("Sunucu ID ve Ses Kanalı ID gerekli.");
+    return;
+  }
+
+  fetch("/api/join-voice", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + localStorage.getItem("jwt"),
+    },
+    body: JSON.stringify({
+      token: currentTokenToJoin,
+      server_id,
+      channel_id,
+      mute,
+      deaf,
+      status,
+      custom_status,
+      emoji,
+    }),
+  })
+    .then((res) => res.json())
+    .then(() => {
+      showNotification("✅ Ses kanalına katılım sağlandı!");
+
+      // Eğer mesaj alanları doluysa mesajı da gönder
+      if (msgChannel && msgContent) {
+        fetch("/api/send-message", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + localStorage.getItem("jwt"),
+          },
+          body: JSON.stringify({
+            token: currentTokenToJoin, // mesaj için de aynı token
+            channel_id: msgChannel,
+            content: msgContent,
+          }),
+        })
+          .then((res) => res.json())
+          .then(() => showNotification("✅ Mesaj gönderildi!"))
+          .catch(() => alert("Mesaj gönderilirken hata oluştu."));
+      }
+
+      closeVoiceModal();
+      loadTokens();
+    })
+    .catch(() => alert("Hata oluştu."));
+}
+
+
+      // Paneldeki Sese Sok butonu fonksiyonu
+      function joinVoice() {
+        const token = getSelectedToken();
+        if (!token) {
+          alert("Önce bir token seçin!");
+          return;
+        }
+
+        const server_id = document.getElementById("serverId").value.trim();
+        const channel_id = document.getElementById("channelId").value.trim();
+        const mute = document.getElementById("muteSelect").value === "true";
+        const deaf = document.getElementById("deafSelect").value === "true";
+        const status = document.getElementById("statusSelect").value;
+        const custom_status = document.getElementById("customStatus").value.trim();
+        const emoji = document.getElementById("emojiName").value.trim();
+
+        if (!server_id || !channel_id) {
+          alert("Sunucu ID ve Ses Kanalı ID gerekli.");
+          return;
+        }
+
+        fetch("/api/join-voice", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + localStorage.getItem("jwt"),
+          },
+          body: JSON.stringify({
+            token,
+            server_id,
+            channel_id,
+            mute,
+            deaf,
+            status,
+            custom_status,
+            emoji,
+          }),
+        })
+          .then((res) => res.json())
+          .then(() => {
+            showNotification("✅ Ses kanalına katılım sağlandı!");
+            loadTokens();
+          })
+          .catch(() => alert("Hata oluştu."));
+      }
+
+      function getSelectedToken() {
+        // Token listesinden aktif seçilen ilk tokeni al
+        const activeItem = document.querySelector(".token-item.active");
+        if (!activeItem) return null;
+        const tokenTextDiv = activeItem.querySelector("div:nth-child(2)");
+        if (!tokenTextDiv) return null;
+
+        // Token kısmen gösteriliyor, bu yüzden tokenData dizisinden eşleştir
+        const shortToken = tokenTextDiv.textContent.replace("Token: ", "").replace("...", "");
+        for (const t of tokenData) {
+          if (t.token.startsWith(shortToken)) return t.token;
+        }
+        return null;
+      }
+
+      // Mesaj gönderme fonksiyonu
+      function sendMessage() {
+        const token = document.getElementById("msgToken").value.trim();
+        const channel_id = document.getElementById("msgChannel").value.trim();
+        const content = document.getElementById("msgContent").value.trim();
+
+        if (!token || !channel_id || !content) {
+          alert("Tüm alanlar dolu olmalı!");
+          return;
+        }
+
+        fetch("/api/send-message", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + localStorage.getItem("jwt"),
+          },
+          body: JSON.stringify({
+            token,
+            channel_id,
+            content,
+          }),
+        })
+          .then((res) => res.json())
+          .then(() => showNotification("✅ Mesaj gönderildi!"))
+          .catch(() => alert("Hata oluştu."));
+      }
+
+      document.getElementById("username").addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
+          login();
+        }
+      });
+      document.getElementById("password").addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
+          login();
+        }
+      });
+    function toggleVoiceForm() {
+      const section = document.getElementById("voiceFormSection");
+      section.style.display = section.style.display === "none" ? "block" : "none";
+    }
+
+    document.getElementById("sendMsgCheckbox").addEventListener("change", function () {
+      const msgFields = document.getElementById("msgFields");
+      msgFields.style.display = this.checked ? "block" : "none";
+    });
+
+    function openBulkVoiceModal() {
+  document.getElementById("bulkVoiceModal").style.display = "flex";
+  document.getElementById("bulkServerId").value = "";
+  document.getElementById("bulkChannelId").value = "";
+  document.getElementById("bulkMute").value = "false";
+  document.getElementById("bulkDeaf").value = "true";
+  document.getElementById("bulkStatus").value = "online";
+  document.getElementById("bulkCustomStatus").value = "";
+  document.getElementById("bulkEmoji").value = "";
+}
+
+function closeBulkVoiceModal() {
+  document.getElementById("bulkVoiceModal").style.display = "none";
+}
+
+function openBulkVoiceModal() {
+  document.getElementById("bulkVoiceModal").style.display = "flex";
+
+  // tüm alanları sıfırla
+  document.getElementById("bulkInputServerId").value = "";
+  document.getElementById("bulkInputChannelId").value = "";
+  document.getElementById("bulkMuteSelectModal").value = "false";
+  document.getElementById("bulkDeafSelectModal").value = "true";
+  document.getElementById("bulkStatusSelectModal").value = "online";
+  document.getElementById("bulkCustomStatusModal").value = "";
+  document.getElementById("bulkEmojiNameModal").value = "";
+}
+
+function closeBulkVoiceModal() {
+  document.getElementById("bulkVoiceModal").style.display = "none";
+}
+
+function submitBulkVoiceJoin() {
+  const server_id = document.getElementById("bulkInputServerId").value.trim();
+  const channel_id = document.getElementById("bulkInputChannelId").value.trim();
+  const mute = document.getElementById("bulkMuteSelectModal").value === "true";
+  const deaf = document.getElementById("bulkDeafSelectModal").value === "true";
+  const status = document.getElementById("bulkStatusSelectModal").value;
+  const custom_status = document.getElementById("bulkCustomStatusModal").value.trim();
+  const emoji = document.getElementById("bulkEmojiNameModal").value.trim();
+
+  if (!server_id || !channel_id) {
+    alert("Sunucu ID ve Ses Kanalı ID gerekli.");
+    return;
+  }
+
+  closeBulkVoiceModal();
+
+  const validTokens = tokenData.filter(t => t.valid);
+
+  validTokens.forEach((t, index) => {
+    setTimeout(() => {
+      fetch("/api/join-voice", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + localStorage.getItem("jwt"),
+        },
+        body: JSON.stringify({
+          token: t.token,
+          server_id,
+          channel_id,
+          mute,
+          deaf,
+          status,
+          custom_status,
+          emoji,
+        }),
+      })
+        .then(res => res.json())
+        .then(() => {
+          showNotification(`✅ Tokenler sese sokuluyor...`);
+
+          // Son token tamamlandığında final mesajı ver
+          if (index === validTokens.length - 1) {
+            setTimeout(() => {
+              showNotification("🎉 Tüm tokenler sese sokuldu!");
+            }, 1200);
+          }
+        })
+        .catch(() => {
+          console.error(`❌ Token katılamadı: ${t.token}`);
+        });
+    }, index * 1000); // Her token için 1 saniye bekle
+  });
+}
+
+
+let lastHealthStatus = {}; // Önceki durumları sakla
+
+function logTokenHealthChange(token, username, isOnline) {
+  const logContainer = document.getElementById("tokenHealthLog");
+  const time = new Date().toLocaleTimeString("tr-TR", { hour12: false });
+
+  const entry = document.createElement("div");
+  entry.className = "token-health-entry";
+  entry.innerHTML = `
+    <span class="${isOnline ? 'token-health-online' : 'token-health-offline'}">
+      ${isOnline ? '✅ Aktif' : '❌ Pasif'}
+    </span> - ${username || 'Bilinmiyor'}
+    <small>${time}</small>
+  `;
+
+  logContainer.prepend(entry); // En üste ekle
+
+  // Maksimum 20 log tut
+  while (logContainer.children.length > 20) {
+    logContainer.removeChild(logContainer.lastChild);
+  }
+}
+
+function checkTokenHealth() {
+  fetch("/api/tokens", {
+    headers: { Authorization: "Bearer " + localStorage.getItem("jwt") }
+  })
+    .then(res => res.json())
+    .then(tokens => {
+      tokens.forEach(t => {
+        const currentStatus = !!t.valid;
+
+        // Daha önceki durumdan farklıysa logla
+        if (lastHealthStatus[t.token] !== undefined && lastHealthStatus[t.token] !== currentStatus) {
+          logTokenHealthChange(t.token, t.username, currentStatus);
+        }
+
+        lastHealthStatus[t.token] = currentStatus;
+      });
+    })
+    .catch(err => console.error("Token durumu alınamadı:", err));
+}
+
+// Her 10 saniyede bir kontrol et
+setInterval(checkTokenHealth, 10000);
+
+// İlk açılışta başlat
+checkTokenHealth();
+
+function validateAllTokens() {
+    fetch("/api/validate-all-tokens", {
+        headers: { "Authorization": "Bearer " + localStorage.getItem("jwt") }
+    })
+    .then(res => res.json())
+    .then(data => {
+        const div = document.getElementById("validationResults");
+        div.innerHTML = data.map(t => `<b>${t.token}</b>: ${t.valid ? "✅ Geçerli" : "❌ Geçersiz"}`).join("<br>");
+    });
+}
+
+function fetchTokenInfo() {
+    const token = document.getElementById("intelToken").value;
+    fetch("/api/token-info", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + localStorage.getItem("jwt")
+        },
+        body: JSON.stringify({ token })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("intelResult").textContent = JSON.stringify(data, null, 2);
+    });
+}
+
+  // "Kapat" butonu işlevi
+  document.getElementById("closeTestPanelBtn").addEventListener("click", function () {
+    document.getElementById("tokenTestPanel").style.display = "none";
+  });
+
+  // Diğer işlevlerin iskeleti (isteğe bağlı)
+  function validateAllTokens() {
+    document.getElementById("validationResults").innerText = "Tokenler kontrol ediliyor...";
+    // Buraya token kontrol fonksiyonu eklenebilir
+  }
+
+  function fetchTokenInfo() {
+    const token = document.getElementById("intelToken").value.trim();
+    document.getElementById("intelResult").textContent = `Token bilgileri getiriliyor: ${token}`;
+    // Buraya fetch ile Discord API'den bilgi çekme eklenebilir
+  }
+    </script>
+
+    <script>
+// Sağ tık engelle
+document.addEventListener("contextmenu", function(e){
+    e.preventDefault();
+});
+
+// Kopyalama & Kesme engelle
+document.addEventListener("copy", e => e.preventDefault());
+document.addEventListener("cut", e => e.preventDefault());
+
+// Konsol tuşları engelle (F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U, Ctrl+S)
+document.addEventListener("keydown", function(e) {
+    if (
+        e.key === "F12" ||
+        (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "J")) ||
+        (e.ctrlKey && (e.key === "U" || e.key === "S"))
+    ) {
+        e.preventDefault();
+        return false;
+    }
+});
+</script>
+  </body>
+  </html>
