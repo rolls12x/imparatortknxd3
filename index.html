@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Darksaga Token Paneli</title>
- <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}">
+<link rel="icon" href="favicon.ico" type="image/x-icon">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
   <div class="side-signature">DARKSAGA</div>
 
@@ -222,17 +222,17 @@
     </style>
   </head>
   <body>
-  <div class="login-container" id="loginSection">
-    <div class="login-box">
-      <h2>🔐 Token Panel Giriş</h2>
-      <input type="text" id="username" placeholder="👤 Kullanıcı Adı" />
-      <input type="password" id="password" placeholder="🔑 Şifre" />
-      <button onclick="login()">🚪 Giriş Yap</button>
-    </div>
+<div class="login-container" id="loginSection">
+  <div class="login-box">
+    <h2>🔐 Token Panel Giriş</h2>
+    <input type="text" id="username" placeholder="👤 Kullanıcı Adı" />
+    <input type="password" id="password" placeholder="🔑 Şifre" />
+    <button onclick="login()">🚪 Giriş Yap</button>
   </div>
+</div>
 
 
-<div id="panel">
+<div id="panel" style="display:none">
   <h2>🎛️ Token Yönetimi</h2>
 
   <textarea
@@ -242,18 +242,13 @@
     style="width: 100%; background:#1f1f2d; color:white; padding:10px; margin-bottom:10px;"
   ></textarea>
 
-  <!-- Butonlar ve Arama Yanyana -->
   <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
     <button onclick="ekleToken()" style="flex: 1 1 200px;">➕ Tokenleri Ekle</button>
     <button onclick="openBulkVoiceModal()" style="flex: 1 1 200px;">🎤 Tüm Tokenleri Sese Sok</button>
-    <input type="text" id="tokenSearch" placeholder="🔍 Ara (Kullanıcı / Token)" 
-           style="flex: 2 1 300px; padding:8px; border-radius:6px; border:none; background:#2b2b40; color:white;">
+    <input type="text" id="tokenSearch" placeholder="🔍 Ara (Kullanıcı / Token)" style="flex: 2 1 300px; padding:8px; border-radius:6px; border:none; background:#2b2b40; color:white;">
   </div>
-  <hr />
   <div id="tokenList"></div>
-  <hr />
 </div>
-
 
 <div
   id="bulkVoiceModal"
@@ -605,7 +600,9 @@ body {
         }
       }
     </style>
+    
     <script>
+       const API_BASE = "https://darksaga.tr";
       function showErrorNotification(message, duration = 3500) {
         const notif = document.getElementById("notification");
         notif.textContent = message;
@@ -618,34 +615,58 @@ body {
         }, duration);
       }
 
-      function login() {
-        const username = document.getElementById("username").value;
-        const password = document.getElementById("password").value;
-        fetch("/auth/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username, password }),
-        })
-          .then((res) => res.json())
-          .then((data) => {
-            if (data.access_token) {
-              localStorage.setItem("jwt", data.access_token);
-              document.getElementById("loginSection").style.display = "none";
-              document.getElementById("panel").style.display = "block";
-              loadTokens();
-              startLiveLogWatcher();
-            } else {
-              showErrorNotification("❌ Giriş başarısız");
-            }
-          });
-      }
+function login() {
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+
+  fetch("https://imparatortknxd3.onrender.com/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.access_token) {
+      localStorage.setItem("jwt", data.access_token);
+      document.getElementById("loginSection").style.display = "none";
+      document.getElementById("panel").style.display = "block";
+      loadTokens();  // sadece tokenleri getiriyoruz
+    } else {
+      showErrorNotification("❌ Giriş başarısız");
+    }
+  });
+}
+document.getElementById("tokenSearch").addEventListener("input", function () {
+  const searchTerm = this.value.toLowerCase();
+  const items = document.querySelectorAll(".token-item");
+
+  items.forEach(item => {
+    const text = item.textContent.toLowerCase();
+    item.style.display = text.includes(searchTerm) ? "block" : "none";
+  });
+});
+let debounceTimer;
+document.getElementById("tokenSearch").addEventListener("input", function () {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => {
+    const searchTerm = this.value.toLowerCase();
+    const tokenItems = document.querySelectorAll(".token-item");
+
+    tokenItems.forEach(item => {
+      const content = item.textContent.toLowerCase();
+      item.style.display = content.includes(searchTerm) ? "block" : "none";
+    });
+  }, 150); // 150ms gecikmeli filtreleme
+});
+
+
 
       function ekleToken() {
         const raw = document.getElementById("tokenInput").value.trim();
         const newTokens = raw.split("\n").map((t) => t.trim()).filter((t) => t.length > 0);
         if (newTokens.length === 0) return;
 
-        fetch("/api/add-token", {
+        fetch("https://imparatortknxd3.onrender.com/api/add-token", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -663,7 +684,7 @@ body {
       }
 
 function loadTokens() {
-  fetch("/api/tokens", {
+ fetch("https://imparatortknxd3.onrender.com/api/tokens", {
     headers: { Authorization: "Bearer " + localStorage.getItem("jwt") },
   })
     .then((res) => res.json())
@@ -686,8 +707,8 @@ function loadTokens() {
               <span style="font-size:12px; color:#aaa;">Token: ${shortToken}...</span>
             </div>
             <div class="token-actions">
-              <button onclick="event.stopPropagation(); window.openVoiceModal('${t.token}')">🎤 Sese Sok</button>
-              <button class="btn-delete" onclick="event.stopPropagation(); window.deleteToken('${t.token}')">🗑️ Sil</button>
+              <button onclick="event.stopPropagation(); openVoiceModal('${t.token}')">🎤 Sese Sok</button>
+              <button class="btn-delete" onclick="event.stopPropagation(); deleteToken('${t.token}')">🗑️ Sil</button>
             </div>
           </div>
         `;
@@ -704,7 +725,7 @@ function loadTokens() {
       }
 
       function confirmDeleteToken() {
-        fetch("/api/delete-token", {
+        fetch("https://imparatortknxd3.onrender.com/api/delete-token", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -797,7 +818,7 @@ function submitVoiceJoin() {
     return;
   }
 
-  fetch("/api/join-voice", {
+fetch("https://imparatortknxd3.onrender.com/api/join-voice", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -820,7 +841,7 @@ function submitVoiceJoin() {
 
       // Eğer mesaj alanları doluysa mesajı da gönder
       if (msgChannel && msgContent) {
-        fetch("/api/send-message", {
+        fetch("https://imparatortknxd3.onrender.com/api/send-message", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -865,7 +886,7 @@ function submitVoiceJoin() {
           return;
         }
 
-        fetch("/api/join-voice", {
+        fetch("https://imparatortknxd3.onrender.com/api/join-voice", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -916,7 +937,7 @@ function submitVoiceJoin() {
           return;
         }
 
-        fetch("/api/send-message", {
+        fetch("https://imparatortknxd3.onrender.com/api/send-message", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -1005,7 +1026,7 @@ function submitBulkVoiceJoin() {
 
   validTokens.forEach((t, index) => {
     setTimeout(() => {
-      fetch("/api/join-voice", {
+      fetch("https://imparatortknxd3.onrender.com/api/join-voice", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -1040,7 +1061,6 @@ function submitBulkVoiceJoin() {
   });
 }
 
-
 let lastHealthStatus = {}; // Önceki durumları sakla
 
 function logTokenHealthChange(token, username, isOnline) {
@@ -1065,7 +1085,7 @@ function logTokenHealthChange(token, username, isOnline) {
 }
 
 function checkTokenHealth() {
-  fetch("/api/tokens", {
+ fetch("https://imparatortknxd3.onrender.com/api/tokens", {
     headers: { Authorization: "Bearer " + localStorage.getItem("jwt") }
   })
     .then(res => res.json())
@@ -1091,7 +1111,7 @@ setInterval(checkTokenHealth, 10000);
 checkTokenHealth();
 
 function validateAllTokens() {
-    fetch("/api/validate-all-tokens", {
+    fetch("https://imparatortknxd3.onrender.com/api/validate-all-tokens", {
         headers: { "Authorization": "Bearer " + localStorage.getItem("jwt") }
     })
     .then(res => res.json())
@@ -1103,7 +1123,7 @@ function validateAllTokens() {
 
 function fetchTokenInfo() {
     const token = document.getElementById("intelToken").value;
-    fetch("/api/token-info", {
+    fetch("https://imparatortknxd3.onrender.com/api/token-info", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -1133,29 +1153,17 @@ function fetchTokenInfo() {
     document.getElementById("intelResult").textContent = `Token bilgileri getiriliyor: ${token}`;
     // Buraya fetch ile Discord API'den bilgi çekme eklenebilir
   }
+window.addEventListener("DOMContentLoaded", () => {
+  const token = localStorage.getItem("jwt");
+  if (token) {
+    document.getElementById("loginSection").style.display = "none";
+    document.getElementById("panel").style.display = "block";
+    loadTokens();
+  } else {
+    document.getElementById("loginSection").style.display = "flex";
+    document.getElementById("panel").style.display = "none";
+  }
+});
     </script>
-
-    <script>
-// Sağ tık engelle
-document.addEventListener("contextmenu", function(e){
-    e.preventDefault();
-});
-
-// Kopyalama & Kesme engelle
-document.addEventListener("copy", e => e.preventDefault());
-document.addEventListener("cut", e => e.preventDefault());
-
-// Konsol tuşları engelle (F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U, Ctrl+S)
-document.addEventListener("keydown", function(e) {
-    if (
-        e.key === "F12" ||
-        (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "J")) ||
-        (e.ctrlKey && (e.key === "U" || e.key === "S"))
-    ) {
-        e.preventDefault();
-        return false;
-    }
-});
-</script>
   </body>
   </html>

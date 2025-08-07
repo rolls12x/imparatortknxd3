@@ -1,37 +1,28 @@
-# =========================================
-# PhoenixStore - Gelişmiş Token Yönetim Paneli Backend
-# Tüm bölümler entegre edilmiş sürüm
-# =========================================
-
 from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager, jwt_required, create_access_token, get_jwt_identity
 from pymongo import MongoClient
 import requests
-from datetime import datetime, timezone
+from datetime import datetime
 import threading
 import websocket
 import json
 import time
 import ssl
 import logging
-import random
 
-# ==== FLASK CONFIG ====
 app = Flask(__name__)
 app.config["JWT_SECRET_KEY"] = "supersecretkey"
 CORS(app)
 jwt = JWTManager(app)
 
-# Werkzeug loglarını azalt
 log = logging.getLogger('werkzeug')
 log.setLevel(logging.ERROR)
 
-# ==== MONGODB ====
 client = MongoClient(
     "mongodb+srv://tokensite:itGNtILVelP9Cjsh@cluster0.b3jly4z.mongodb.net/?retryWrites=true&w=majority",
     tls=True,
-    tlsAllowInvalidCertificates=True  # Bazı sunucularda gerekli (özellikle Render Free planlarda)
+    tlsAllowInvalidCertificates=True
 )
 
 db = client["token_panel"]
@@ -39,10 +30,6 @@ tokens_col = db["tokens"]
 users_col = db["users"]
 logs_col = db["logs"]
 
-
-# =========================================
-# Yardımcı Fonksiyonlar
-# =========================================
 
 def get_token_user(token, proxy=None):
     headers = {"Authorization": token}
@@ -62,9 +49,7 @@ def get_token_user(token, proxy=None):
         pass
     return {"valid": False, "username": None, "id": None}
 
-# =========================================
-# Discord Gateway Bağlantı Fonksiyonları
-# =========================================
+
 def heartbeat(ws, interval):
     while True:
         time.sleep(interval / 1000)
@@ -73,8 +58,9 @@ def heartbeat(ws, interval):
         except:
             break
 
+
 def connect_to_gateway(token, guild_id, channel_id, mute=False, deaf=True, status="online", custom_status=None, emoji=None):
-    while True:  # reconnect loop
+    while True:
         try:
             ws = websocket.WebSocket()
             ws.connect("wss://gateway.discord.gg/?v=10&encoding=json", sslopt={"cert_reqs": ssl.CERT_NONE})
@@ -118,7 +104,6 @@ def connect_to_gateway(token, guild_id, channel_id, mute=False, deaf=True, statu
                 if event.get("t") == "READY":
                     break
 
-            # Ses kanalına bağlan
             voice_state_update = {
                 "op": 4,
                 "d": {
@@ -130,7 +115,6 @@ def connect_to_gateway(token, guild_id, channel_id, mute=False, deaf=True, statu
             }
             ws.send(json.dumps(voice_state_update))
 
-            # Kişisel durum ayarla
             if custom_status:
                 activity = {
                     "name": "Custom Status",
@@ -150,22 +134,19 @@ def connect_to_gateway(token, guild_id, channel_id, mute=False, deaf=True, statu
                 }
                 ws.send(json.dumps(presence_update))
 
-            # Sonsuz döngü bağlantı açık kalsın
             while True:
                 _ = ws.recv()
 
         except Exception as e:
             print(f"[Reconnect] {token[:10]}... bağlantı koptu, yeniden bağlanıyor...")
-            time.sleep(5)  # reconnect delay
+            time.sleep(5)
             continue
 
-# =========================================
-# API ROUTES
-# =========================================
 
 @app.route("/")
 def home():
     return render_template("index.html")
+
 
 @app.route("/auth/register", methods=["POST"])
 def register():
@@ -178,6 +159,7 @@ def register():
     })
     return jsonify({"msg": "Admin oluşturuldu."})
 
+
 @app.route("/auth/login", methods=["POST"])
 def login():
     data = request.get_json()
@@ -186,6 +168,7 @@ def login():
         token = create_access_token(identity=user["username"])
         return jsonify(access_token=token)
     return jsonify({"msg": "Hatalı giriş"}), 401
+
 
 @app.route("/api/add-token", methods=["POST"])
 @jwt_required()
@@ -204,6 +187,7 @@ def add_token():
         })
     return jsonify({"status": "Tokenler eklendi."})
 
+
 @app.route("/api/delete-token", methods=["POST"])
 @jwt_required()
 def delete_token():
@@ -214,17 +198,18 @@ def delete_token():
         tokens_col.delete_one({"token": t})
     return jsonify({"status": "✅ Seçilen token(ler) silindi."})
 
+
 @app.route("/api/tokens", methods=["GET"])
 @jwt_required()
 def get_tokens():
     return jsonify(list(tokens_col.find({}, {"_id": 0})))
+
 
 @app.route("/api/join-voice", methods=["POST"])
 @jwt_required()
 def join_voice():
     data = request.get_json()
 
-    # ✅ valid durumu güncelle
     user_info = get_token_user(data["token"])
     tokens_col.update_one(
         {"token": data["token"]},
@@ -255,6 +240,7 @@ def join_voice():
 
     return jsonify({"status": "Ses kanalına katılım başlatıldı."})
 
+
 @app.route("/api/validate-all-tokens", methods=["GET"])
 @jwt_required()
 def validate_all_tokens():
@@ -277,6 +263,7 @@ def validate_all_tokens():
         })
 
     return jsonify(results)
+
 
 @app.route("/api/token-info", methods=["POST"])
 @jwt_required()
@@ -301,6 +288,7 @@ def token_info():
         "created_at": int(((int(data["id"]) >> 22) + 1420070400000) / 1000)
     })
 
+
 @app.route("/api/test-token", methods=["POST"])
 @jwt_required()
 def test_token():
@@ -318,6 +306,7 @@ def test_token():
         return jsonify({"error": str(e)}), 500
 
 
+
 @app.route("/api/update-presence", methods=["POST"])
 @jwt_required()
 def update_presence_api():
@@ -328,6 +317,7 @@ def update_presence_api():
         daemon=True
     ).start()
     return jsonify({"status": "Durum güncelleme gönderildi."})
+
 
 @app.route("/api/send-message", methods=["POST"])
 @jwt_required()
@@ -340,19 +330,40 @@ def api_send_message():
         return jsonify({"status": "Mesaj gönderildi."})
     return jsonify({"msg": "Mesaj gönderilemedi."}), 500
 
+@app.route("/auth/login", methods=["POST"])
+def login():
+    data = request.get_json()
+    user = users_col.find_one({"username": data["username"], "password": data["password"]})
+    
+    if user:
+        token = create_access_token(identity=user["username"])
+
+        # ⬇️ IP adresini al ve veritabanına kaydet
+        ip = request.headers.get("X-Forwarded-For", request.remote_addr)
+        users_col.update_one(
+            {"_id": user["_id"]},
+            {"$set": {"last_ip": ip}}
+        )
+
+        return jsonify(access_token=token)
+
+    return jsonify({"msg": "Hatalı giriş"}), 401
+
+
+@app.route("/auth/auto-login", methods=["GET"])
+def auto_login():
+    ip = request.headers.get("X-Forwarded-For", request.remote_addr)
+    user = users_col.find_one({"last_ip": ip})
+    if user:
+        token = create_access_token(identity=user["username"])
+        return jsonify(access_token=token)
+    return jsonify({"msg": "Otomatik giriş başarısız"}), 401
+
+
 @app.route("/api/logs", methods=["GET"])
 @jwt_required()
 def get_logs():
     logs = list(logs_col.find({}, {"_id": 0}).sort("timestamp", -1).limit(20))
     logs.reverse()
     return jsonify(logs)
-
-# ==== APP START ====
-
-@app.route('/')
-def index():
-    return render_template('index.html')
-
-if __name__ == '__main__':
-    app.run()
-
+application = app
